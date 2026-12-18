@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management System</title>
+  <style>
+    :root {
+      --navy: #183153;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --bg: #f3f6fb;
+      --border: #dce3ed;
+      --text: #172033;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --success: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 22px max(24px, calc((100% - 1100px) / 2));
+    }
+    header h1 { margin: 0 0 6px; font-size: 25px; }
+    header p { margin: 0; color: #dbeafe; font-size: 14px; }
+    main { width: min(1100px, calc(100% - 32px)); margin: 28px auto 50px; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat, .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+    }
+    .stat { padding: 18px 20px; }
+    .stat span { display: block; color: var(--muted); font-size: 13px; }
+    .stat strong { display: block; margin-top: 8px; font-size: 27px; }
+    .panel { padding: 22px; margin-bottom: 20px; }
+    h2 { margin: 0 0 18px; font-size: 19px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px 18px;
+    }
+    .field label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 700; }
+    .field input, .field select, #searchInput {
+      width: 100%; height: 42px; border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 0 11px; background: white; color: var(--text); font-size: 14px;
+    }
+    input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--blue); }
+    .actions { display: flex; gap: 10px; margin-top: 18px; }
+    button {
+      border: 0; border-radius: 7px; padding: 10px 16px; cursor: pointer;
+      font-size: 14px; font-weight: 700;
+    }
+    button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .primary { background: var(--blue); color: white; }
+    .primary:hover { background: var(--blue-dark); }
+    .secondary { background: #e2e8f0; color: #1e293b; }
+    .danger { background: #fee2e2; color: #991b1b; padding: 7px 10px; }
+    .edit { background: #dbeafe; color: #1e40af; padding: 7px 10px; }
+    .toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px; }
+    #searchInput { max-width: 310px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 13px 12px; border-bottom: 1px solid #e8edf4; text-align: left; font-size: 14px; }
+    th { color: #475569; background: #f8fafc; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    tbody tr:hover { background: #f8fbff; }
+    .status { display: inline-block; border-radius: 20px; padding: 4px 9px; font-size: 12px; font-weight: 700; }
+    .active { color: #166534; background: #dcfce7; }
+    .inactive { color: #991b1b; background: #fee2e2; }
+    .row-actions { display: flex; gap: 7px; }
+    #message { min-height: 20px; margin-top: 12px; font-size: 13px; }
+    #message.success { color: var(--success); }
+    #message.error { color: var(--danger); }
+    .empty { text-align: center; color: var(--muted); padding: 28px; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 0 25px; }
+    @media (max-width: 650px) {
+      .summary { grid-template-columns: 1fr; gap: 10px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      #searchInput { max-width: none; }
+      .panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Student Management System</h1>
+    <p>Simple student records dashboard</p>
+  </header>
+
+  <main>
+    <section class="summary" aria-label="Student summary">
+      <div class="stat"><span>Total Students</span><strong id="totalStudents" data-testid="total-students">0</strong></div>
+      <div class="stat"><span>Active Students</span><strong id="activeStudents" data-testid="active-students">0</strong></div>
+      <div class="stat"><span>Inactive Students</span><strong id="inactiveStudents" data-testid="inactive-students">0</strong></div>
+    </section>
+
+    <section class="panel">
+      <h2 id="formTitle">Add New Student</h2>
+      <form id="studentForm" data-testid="student-form" novalidate>
+        <input type="hidden" id="studentId">
+        <div class="form-grid">
+          <div class="field">
+            <label for="studentName">Student Name *</label>
+            <input id="studentName" name="studentName" type="text" placeholder="Enter full name" data-testid="student-name">
+          </div>
+          <div class="field">
+            <label for="studentEmail">Email *</label>
+            <input id="studentEmail" name="studentEmail" type="email" placeholder="student@example.com" data-testid="student-email">
+          </div>
+          <div class="field">
+            <label for="studentCourse">Course *</label>
+            <select id="studentCourse" name="studentCourse" data-testid="student-course">
+              <option value="">Select course</option>
+              <option value="BCA">BCA</option>
+              <option value="BSc Computer Science">BSc Computer Science</option>
+              <option value="BCom">BCom</option>
+              <option value="BA">BA</option>
+              <option value="BBA">BBA</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="studentAge">Age *</label>
+            <input id="studentAge" name="studentAge" type="number" min="16" max="60" placeholder="Enter age" data-testid="student-age">
+          </div>
+          <div class="field">
+            <label for="studentStatus">Status *</label>
+            <select id="studentStatus" name="studentStatus" data-testid="student-status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="submitButton" type="submit" data-testid="save-student">Add Student</button>
+          <button class="secondary" id="cancelButton" type="button" hidden data-testid="cancel-edit">Cancel</button>
+        </div>
+        <div id="message" role="status" aria-live="polite" data-testid="form-message"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <h2 style="margin:0">Student Records</h2>
+        <input id="searchInput" type="search" placeholder="Search by name, email or course..." aria-label="Search students" data-testid="search-students">
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Student records">
+          <thead>
+            <tr>
+              <th>ID</th><th>Name</th><th>Email</th><th>Course</th><th>Age</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody" data-testid="student-table-body"></tbody>
+        </table>
+        <div id="emptyMessage" class="empty" hidden>No student records found.</div>
+      </div>
+    </section>
+  </main>
+  <footer>Student Management System · Selenium practice project</footer>
+
+  <script>
+    const STORAGE_KEY = "studentManagementRecords";
+    const initialStudents = [
+      { id: 1, name: "Aarav Sharma", email: "aarav@example.com", course: "BCA", age: 20, status: "Active" },
+      { id: 2, name: "Diya Patel", email: "diya@example.com", course: "BCom", age: 21, status: "Active" },
+      { id: 3, name: "Kabir Khan", email: "kabir@example.com", course: "BBA", age: 22, status: "Inactive" }
+    ];
+
+    let students = loadStudents();
+    const form = document.getElementById("studentForm");
+    const message = document.getElementById("message");
+    const tableBody = document.getElementById("studentTableBody");
+
+    function loadStudents() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : initialStudents.slice();
+      } catch (error) {
+        return initialStudents.slice();
+      }
+    }
+
+    function saveStudents() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    }
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = type;
+    }
+
+    function updateSummary() {
+      document.getElementById("totalStudents").textContent = students.length;
+      document.getElementById("activeStudents").textContent =
+        students.filter(student => student.status === "Active").length;
+      document.getElementById("inactiveStudents").textContent =
+        students.filter(student => student.status === "Inactive").length;
+    }
+
+    function renderStudents(list = students) {
+      tableBody.innerHTML = "";
+      document.getElementById("emptyMessage").hidden = list.length !== 0;
+
+      list.forEach(student => {
+        const row = document.createElement("tr");
+        row.setAttribute("data-student-id", student.id);
+        row.innerHTML = `
+          <td>${student.id}</td>
+          <td class="cell-name"></td>
+          <td class="cell-email"></td>
+          <td class="cell-course"></td>
+          <td>${student.age}</td>
+          <td><span class="status ${student.status === "Active" ? "active" : "inactive"}">${student.status}</span></td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="edit" data-action="edit" data-id="${student.id}" aria-label="Edit ${escapeHtml(student.name)}">Edit</button>
+              <button type="button" class="danger" data-action="delete" data-id="${student.id}" aria-label="Delete ${escapeHtml(student.name)}">Delete</button>
+            </div>
+          </td>`;
+        row.querySelector(".cell-name").textContent = student.name;
+        row.querySelector(".cell-email").textContent = student.email;
+        row.querySelector(".cell-course").textContent = student.course;
+        tableBody.appendChild(row);
+      });
+      updateSummary();
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function resetForm() {
+      form.reset();
+      document.getElementById("studentId").value = "";
+      document.getElementById("formTitle").textContent = "Add New Student";
+      document.getElementById("submitButton").textContent = "Add Student";
+      document.getElementById("cancelButton").hidden = true;
+      document.getElementById("studentStatus").value = "Active";
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const idValue = document.getElementById("studentId").value;
+      const name = document.getElementById("studentName").value.trim();
+      const email = document.getElementById("studentEmail").value.trim();
+      const course = document.getElementById("studentCourse").value;
+      const age = Number(document.getElementById("studentAge").value);
+      const status = document.getElementById("studentStatus").value;
+
+      if (!name || !email || !course || !document.getElementById("studentAge").value) {
+        showMessage("Please fill in all required fields.", "error");
+        return;
+      }
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        showMessage("Please enter a valid email address.", "error");
+        return;
+      }
+      if (!Number.isInteger(age) || age < 16 || age > 60) {
+        showMessage("Age must be a whole number between 16 and 60.", "error");
+        return;
+      }
+      if (students.some(student => student.email.toLowerCase() === email.toLowerCase() && String(student.id) !== idValue)) {
+        showMessage("A student with this email already exists.", "error");
+        return;
+      }
+
+      if (idValue) {
+        const index = students.findIndex(student => String(student.id) === idValue);
+        students[index] = { id: Number(idValue), name, email, course, age, status };
+        showMessage("Student updated successfully.", "success");
+      } else {
+        const nextId = students.length ? Math.max(...students.map(student => student.id)) + 1 : 1;
+        students.push({ id: nextId, name, email, course, age, status });
+        showMessage("Student added successfully.", "success");
+      }
+      saveStudents();
+      renderStudents();
+      resetForm();
+    });
+
+    tableBody.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const id = Number(button.dataset.id);
+      const student = students.find(item => item.id === id);
+      if (!student) return;
+
+      if (button.dataset.action === "edit") {
+        document.getElementById("studentId").value = student.id;
+        document.getElementById("studentName").value = student.name;
+        document.getElementById("studentEmail").value = student.email;
+        document.getElementById("studentCourse").value = student.course;
+        document.getElementById("studentAge").value = student.age;
+        document.getElementById("studentStatus").value = student.status;
+        document.getElementById("formTitle").textContent = "Edit Student";
+        document.getElementById("submitButton").textContent = "Update Student";
+        document.getElementById("cancelButton").hidden = false;
+        showMessage("", "");
+        document.getElementById("studentName").focus();
+      } else if (button.dataset.action === "delete") {
+        students = students.filter(item => item.id !== id);
+        saveStudents();
+        renderStudents();
+        if (document.getElementById("studentId").value === String(id)) resetForm();
+        showMessage("Student deleted successfully.", "success");
+      }
+    });
+
+    document.getElementById("cancelButton").addEventListener("click", () => {
+      resetForm();
+      showMessage("Edit cancelled.", "success");
+    });
+
+    document.getElementById("searchInput").addEventListener("input", event => {
+      const query = event.target.value.trim().toLowerCase();
+      const filtered = students.filter(student =>
+        [student.name, student.email, student.course, student.status]
+          .some(value => value.toLowerCase().includes(query))
+      );
+      renderStudents(filtered);
+    });
+
+    renderStudents();
+  </script>
+</body>
+</html>
