@@ -4,7 +4,7 @@
     <classes>
       <class name="com.selenium.SeleniumDemo.BaseTest"/>
 	  <class name="com.selenium.SeleniumDemo.ProjectTest"/>
-
+	  <class name="com.selenium.SeleniumDemo.BugTest"/>
     </classes>
   </test> <!-- Test -->
 </suite> <!-- Suite -->
