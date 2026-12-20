@@ -5,16 +5,20 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.testng.Assert;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 public class ProjectTest{
-	@Test(priority=2)
+	WebDriver driver;
+	@BeforeMethod
+	public void setup()
+	{
+		driver=new ChromeDriver();
+		driver.manage().window().maximize();
+		driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
+	}
+	@Test(priority=3)
     public void addStudent() {
-
-        WebDriver driver = new ChromeDriver();
-
-        driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
-        driver.manage().window().maximize();
 
         driver.findElement(By.id("studentName")).sendKeys("Rahul Sharma");
         driver.findElement(By.id("studentEmail")).sendKeys("rahul@gmail.com");
@@ -29,12 +33,17 @@ public class ProjectTest{
         driver.quit();
     }
 
+	@Test(priority=2)
+	public void verifyURL()
+	{
+		String url=driver.getCurrentUrl();
+		Assert.assertTrue(url.contains("student"));
+		System.out.println("URL Verified");
+		System.out.println("URL is"+url);
+	}
 
     @Test(priority=1)
     public void checkWebsiteTitle() {
-        WebDriver driver = new ChromeDriver();
-
-        driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
 
         String title = driver.getTitle();
 
@@ -47,11 +56,8 @@ public class ProjectTest{
     }
 
 
-    @Test(priority=3)
+    @Test(priority=4)
     public void searchStudent() {
-        WebDriver driver = new ChromeDriver();
-
-        driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
 
         driver.findElement(By.id("searchInput")).sendKeys("Diya");
 
@@ -65,11 +71,8 @@ public class ProjectTest{
         driver.quit();
     }
 
-    @Test(priority=4)
+    @Test(priority=5)
     public void searchInvalidStudent() {
-        WebDriver driver = new ChromeDriver();
-
-        driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
 
         driver.findElement(By.id("searchInput")).sendKeys("UnknownStudent123");
 
@@ -82,11 +85,8 @@ public class ProjectTest{
         driver.quit();
     }
 
-    @Test(priority=7)
+    @Test(priority=6)
     public void checkTotalStudents() {
-        WebDriver driver = new ChromeDriver();
-
-        driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
 
         String total = driver.findElement(By.id("totalStudents")).getText();
 
@@ -98,41 +98,32 @@ public class ProjectTest{
         driver.quit();
     }
 
-@Test(priority=5)
+@Test(priority=7)
 public void checkActiveStudentCount() {
-    WebDriver driver = new ChromeDriver();
-
-    driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
 
     String active = driver.findElement(By.id("activeStudents")).getText();
 
     Assert.assertTrue(Integer.parseInt(active) >= 0);
 
-    System.out.println("Active Student Count Test Passed");
-
-    driver.quit();
-}
-
-@Test(priority=6)
-public void checkInactiveStudentCount() {
-    WebDriver driver = new ChromeDriver();
-
-    driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
-
-    String inactive = driver.findElement(By.id("inactiveStudents")).getText();
-
-    Assert.assertTrue(Integer.parseInt(inactive) >= 0);
-
-    System.out.println("Inactive Student Count Test Passed");
+    System.out.println("Active Student Count Test Passed"+active);
 
     driver.quit();
 }
 
 @Test(priority=8)
-public void verifyStudentCourse() {
-    WebDriver driver = new ChromeDriver();
+public void checkInactiveStudentCount() {
 
-    driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
+    String inactive = driver.findElement(By.id("inactiveStudents")).getText();
+
+    Assert.assertTrue(Integer.parseInt(inactive) >= 0);
+
+    System.out.println("Inactive Student Count Test Passed"+inactive);
+
+    driver.quit();
+}
+
+@Test(priority=9)
+public void verifyStudentCourse() {
 
     String tableData = driver.findElement(By.id("studentTableBody")).getText();
 
@@ -143,11 +134,11 @@ public void verifyStudentCourse() {
     driver.quit();
 }
 
-@Test(priority=9)
+@Test(priority=10)
 public void verifyStudentStatus() {
-    WebDriver driver = new ChromeDriver();
-
-    driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
+//    WebDriver driver = new ChromeDriver();
+//
+//    driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
 
     String tableData = driver.findElement(By.id("studentTableBody")).getText();
 
@@ -158,11 +149,11 @@ public void verifyStudentStatus() {
     driver.quit();
 }
 
-@Test(priority=10)
+@Test(priority=11)
 public void checkEditButtonAvailability() {
-    WebDriver driver = new ChromeDriver();
-
-    driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
+//    WebDriver driver = new ChromeDriver();
+//
+//    driver.get("file:///D:/OJT%20Project/student_management_website/index.html");
 
     int editButtons = driver.findElements(
         By.cssSelector("button[data-action='edit']")
